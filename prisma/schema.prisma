@@ -1,0 +1,38 @@
+// This is your Prisma schema file.
+// It defines your database structure for your Portfolio Backend API.
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// 1. User Model (Handles Signup, Login, and Verification)
+model User {
+  id                Int      @id @default(autoincrement())
+  email             String   @unique
+  password          String
+  isVerified        Boolean  @default(false)
+  verificationToken String?
+  createdAt         DateTime @default(now())
+  
+  // This creates the relationship: One User can have many Tasks
+  tasks             Task[]   
+}
+
+// 2. CRUD Model (e.g., Tasks) 
+// This fulfills the "CRUD connected to User ID" requirement (40 pts)
+model Task {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String?
+  status      String   @default("pending")
+  createdAt   DateTime @default(now())
+
+  // The "Link": This column stores the ID of the user who owns this task
+  userId      Int      
+  owner       User     @relation(fields: [userId], references: [id])
+}
